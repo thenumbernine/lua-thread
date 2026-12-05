@@ -75,6 +75,8 @@ function LiteThread:init(args)
 		-- but no, the xpcall needs to be called from the new thread,
 		-- so maybe it is safest to do here?
 		self.funcptr = self:createFuncPtr(self.threadFuncTypeName, '', code)
+
+		self.funckey = bit.tohex(ffi.cast('uintptr_t', self.funcptr), (ffi.sizeof'uintptr_t' << 1))
 	end
 end
 
@@ -167,6 +169,7 @@ end
 -- generate it with the same method of funckey assignment above.
 
 function LiteThread:getExitStatus(funckey)
+	funckey = funckey or self.funckey
 	assert.type(funckey, 'string')
 	return self.lua([[
 local funckey = ...
@@ -175,11 +178,33 @@ return debug.getregistry().thread_funcs[funckey].exitStatus
 end
 
 function LiteThread:getErrMsg(funckey)
+	funckey = funckey or self.funckey
 	assert.type(funckey, 'string')
 	return self.lua([[
 local funckey = ...
 return debug.getregistry().thread_funcs[funckey].errmsg
 ]], funckey)
+end
+
+function LiteThread:getErr(msg, funckey)
+	funckey = funckey or self.funckey
+	if self:getExitStatus(funckey) then return true end
+	local errmsg = self:getErrMsg(funckey)
+	return false, (msg and msg..' ' or 'thread '..tostring(self))..'error '..tostring(errmsg)
+end
+
+function LiteThread:showErr(msg)
+	funckey = funckey or self.funckey
+	if self:getExitStatus(funckey) then return true end
+	local errmsg = self:getErrMsg(funckey)
+	io.stderr:write((msg and msg..' ' or 'thread '..tostring(self))..'error '..tostring(errmsg)..'\n')
+end
+
+function LiteThread:assertErr(msg)
+	funckey = funckey or self.funckey
+	if self:getExitStatus(funckey) then return true end
+	local _, errmsg = self:getErrMsg(funckey)
+	error((msg and msg..' ' or 'thread '..tostring(self))..'error '..tostring(errmsg))
 end
 
 return LiteThread

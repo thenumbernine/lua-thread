@@ -146,23 +146,4 @@ function Thread:getErrMsg()
 	return Thread.super.getErrMsg(self, self.funckey)
 end
 
-function Thread:getErr(msg)
-	if self:getExitStatus() then return true end
-	local errmsg = self:getErrMsg()
-	return false, (msg and msg..' ' or 'thread '..tostring(self))..'error '..tostring(errmsg)
-end
-
-function Thread:showErr(msg)
-	if self:getExitStatus() then return true end
-	local errmsg = self:getErrMsg()
-	io.stderr:write((msg and msg..' ' or 'thread '..tostring(self))..'error '..tostring(errmsg)..'\n')
-end
-
-function Thread:assertErr(msg)
-	if self:getExitStatus() then return true end
-	local _, errmsg = self:getErrMsg()
-	error((msg and msg..' ' or 'thread '..tostring(self))..'error '..tostring(errmsg))
-end
-
-
 return Thread
