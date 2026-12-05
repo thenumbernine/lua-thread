@@ -136,7 +136,7 @@ local ffi = require 'ffi'
 local funcptr = ffi.cast(']]..threadFuncTypeName..[[', safefunc)
 
 -- key = string of hex of ptr of safefunc
-local funckey = bit.tohex(ffi.cast('uintptr_t', funcptr), bit.lshift(ffi.sizeof'uintptr_t', 1))
+local funckey = bit.tohex(ffi.cast('uintptr_t', funcptr), (ffi.sizeof'uintptr_t' << 1))
 
 -- save the closure and callback in reg so it doesnt gc
 -- use key as funcptr so you can later store other stuff like exitStatus

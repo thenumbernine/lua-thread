@@ -61,7 +61,7 @@ end
 	)
 
 	-- used to access results from reg.thread_funcs[]
-	self.funckey = bit.tohex(ffi.cast('uintptr_t', self.funcptr), bit.lshift(ffi.sizeof'uintptr_t', 1))
+	self.funckey = bit.tohex(ffi.cast('uintptr_t', self.funcptr), (ffi.sizeof'uintptr_t' << 1))
 
 	local arg = args.arg
 	self.arg = arg	-- store before cast, so nils stay nils, for ease of truth testing
